@@ -1,0 +1,153 @@
+================================================================
+LAB 5 - EXERCISE OVERVIEW
+"Pure Reducer Architecture, Short-Video Reels, Real-Time & Agentic Web"
+UIT - VNUHCM, Smart Software System Team (S3T) - MSc. Tran Vinh Khiem
+================================================================
+
+----------------------------------------------------------------
+1. LANGUAGES & TECHNOLOGIES USED
+----------------------------------------------------------------
+Main language: JAVASCRIPT (ES modules) for both frontend and backend.
+
+Frontend
+  - JavaScript + JSX with React 19 (useReducer, Context, useEffect, useMemo)
+  - Vite (environment variables use the VITE_ prefix)
+  - CSS: scroll-snap, @container queries, 100dvh, clamp(), @keyframes,
+         prefers-reduced-motion, CSS Modules
+  - pusher-js (WebSocket client)
+  - Firebase v10+ Modular SDK (Google login)
+  - lucide-react (icons)
+  - W3C WebMCP browser API (navigator.modelContext) - experimental
+
+Backend
+  - Node.js with Express 5
+  - Mongoose 8 + MongoDB (Change Streams need a replica set, e.g. Atlas)
+  - pusher (server SDK)
+  - firebase-admin (verifies login tokens)
+  - dotenv (.env secrets)
+
+Other files
+  - llms.txt / robots.txt (plain text, for AI agents and crawlers)
+  - Markdown (.md) for project-rules.md, TASK_DECOMPOSITION.md,
+    AI_FAILURE_AUDIT.md
+
+----------------------------------------------------------------
+2. THE EXERCISES
+----------------------------------------------------------------
+Exercise   Type                       Language / Tech            Topic
+---------  -------------------------  -------------------------  ------------------------------------
+0.1        Frontend - state mgmt      React 19 (JSX)             Pure useReducer + Split Context
+0.2        Frontend - derived state   React 19 (JSX) + CSS       Pagination without useEffect,
+           & responsive layout                                   container queries, 100dvh
+1.1        Frontend - media UI        React 19 (JSX) + CSS       Vertical video reels, auto-play with
+                                                                 IntersectionObserver, CSS marquee
+1.2        Backend - REST API         Node.js, Express 5,        Atomic $inc endorse counter,
+                                      Mongoose 8                 numeric schema, no callbacks
+2.1        Frontend - real-time       React 19, pusher-js,       Leak-free WebSocket hook,
+           & authentication           Firebase v10+              Firebase modular login, .env keys
+2.2        Backend - real-time        Express 5, Mongoose 8,     MongoDB Change Streams -> Pusher,
+           & security                 Pusher, firebase-admin     token-verified chat API
+3.1        Frontend - Agentic Web     React 19 + WebMCP          Read-only AI tool via
+                                                                 navigator.modelContext.registerTool
+3.2        Frontend - Agentic safety  React 19 + WebMCP,         Human consent before mutating AI
+           & refactor                 llms.txt, CSS Modules      actions, llms.txt, replace
+                                                                 styled-components / phosphor-react
+
+----------------------------------------------------------------
+3. WHAT EACH EXERCISE ASKS YOU TO DO
+----------------------------------------------------------------
+Exercise 0.1 - Pure useReducer & Split Context
+  - Replace Lab 4's single FormContext with a pure appReducer(state, action).
+  - Split into AppStateContext (data) and AppDispatchContext (dispatch only)
+    so buttons like ThemeToggle don't re-render when data changes.
+  - Fix legacy bugs: class= -> className, inverted dataset.theme toggle,
+    no side effects inside the reducer.
+
+Exercise 0.2 - Zero-Effect Pagination & Container Queries
+  - Calculate totalPages and visibleItems during render (no extra useEffect).
+  - Initialize arrays with useState([]) not useState(""); use key={clip._id}.
+  - Replace the fixed 800px layout with 100dvh, @container queries
+    and 44x44px touch targets.
+
+Exercise 1.1 - 60fps Vertical Reels
+  - 100dvh feed with scroll-snap-type: y mandatory and object-fit: cover.
+  - IntersectionObserver (threshold 0.75): play when visible, pause when not,
+    with video.play().catch() for blocked autoplay.
+  - Replace react-ticker and MUI v4 with a CSS @keyframes marquee
+    and accessible <button> elements.
+
+Exercise 1.2 - Express 5 & Mongoose 8 Atomic $inc
+  - Remove Mongoose callbacks and old connection flags.
+  - Change likes: String to endorsements: Number (default 0, min 0).
+  - PATCH /api/v2/reels/:id/endorse using findByIdAndUpdate + $inc
+    (prevents race conditions).
+
+Exercise 2.1 - WebSocket Leak & Firebase v10+
+  - useEffect dependency array = [roomId] (+ dispatch), NOT [messages].
+  - Cleanup: unbind_all(), unsubscribe(), disconnect().
+  - Keys from import.meta.env.VITE_PUSHER_KEY, not hardcoded.
+  - Firebase v8 -> v10+ modular (initializeApp, getAuth, signInWithPopup).
+
+Exercise 2.2 - Change Streams & Token-Verified API
+  - Message schema: roomId, senderUid, senderName, role, timestamps.
+  - Watch inserts with a Change Stream and broadcast them through Pusher
+    (including _id for React keys).
+  - Secrets from process.env; verify Firebase ID tokens in middleware (401 if bad).
+
+Exercise 3.1 - WebMCP Read-Only Tool
+  - Register searchEvidenceClips with navigator.modelContext.registerTool(),
+    readOnlyHint: true.
+  - Guard with 'modelContext' in navigator; unregisterTool() on unmount.
+
+Exercise 3.2 - Human-in-the-Loop Consent, llms.txt, React 9 refactor
+  - Any tool that changes data must await requestUserInteraction()
+    before sending a request.
+  - Add /public/llms.txt (endpoints, rate limits, safety policies).
+  - Replace styled-components + phosphor-react with CSS Modules + lucide-react.
+
+----------------------------------------------------------------
+4. HOW THE EXERCISES FEED THE SPRINTS & HOMEWORKS
+----------------------------------------------------------------
+Sprint 1  = Ex 0.1 + 0.2  -> evidence dashboard shell (2+ atomic git commits,
+                             ThemeToggle must not re-render on page change)
+Sprint 2  = Ex 1.1 + 1.2  -> reels UI wired to the atomic endorse endpoint
+Sprint 3  = Ex 2.1 + 2.2 + 3.2 -> real-time chat + WebMCP tool
+                             (exactly 1 WebSocket across 10 messages, aria-live)
+
+Homework 1 (20%) - Telemetry reels platform: HUD overlay, filtering,
+                   idempotent endorse (unique index, HTTP 409 on duplicate)
+Homework 2 (20%) - WebMCP copilot: 3 tools (2 read-only, 1 mutating with
+                   consent), llms.txt + robots.txt
+Homework 3 (20%) - Multi-room chat + deploy: Firebase token guard,
+                   @container drawer at 600px, Lighthouse a11y >= 95
+
+Live Defense + AI_FAILURE_AUDIT.md (log every broken AI-generated snippet,
+its root cause and your fix) = 15% of the grade.
+
+----------------------------------------------------------------
+5. GRADING RULES TO REMEMBER (100 pts)
+----------------------------------------------------------------
+  25 pts  State & derived rendering (Ex 0.1, 0.2)
+  25 pts  Reels & Mongoose 8 backend (Ex 1.1, 1.2)
+  20 pts  Real-time, security & auth (Ex 2.1, 2.2)
+  30 pts  Agentic web, accessibility & AI failure audit (Ex 3.1, 3.2)
+  -20 pts if you commit API secrets / private keys to Git
+  Extra deductions for Mongoose callback crashes or WebSocket leaks.
+
+----------------------------------------------------------------
+6. NOTES ABOUT THE CODE FILES
+----------------------------------------------------------------
+  - Code is taken from the slides and completed into fuller files
+    (imports, helper hooks, server setup, CSS) so it fits together.
+  - Fixed a slide typo: the useMemo calls in EvidenceGrid (slide 23)
+    were missing their closing ")".
+  - Slides use two Pusher event names ('chat-message' and 'new-message');
+    the files use 'chat-message' on both client and server.
+  - WebMCP is experimental; the slides show requestUserInteraction() in two
+    forms. Check which one your instructor expects.
+
+  Install commands:
+    Frontend: npm create vite@latest lab5 -- --template react
+              npm install pusher-js firebase lucide-react
+    Backend:  npm install express@5 mongoose@8 pusher firebase-admin cors dotenv
+              (add "type": "module" in server/package.json)
