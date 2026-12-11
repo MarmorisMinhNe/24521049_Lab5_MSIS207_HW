@@ -1,0 +1,21 @@
+.sendBtn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: #1d4ed8; /* 6.7:1 contrast with white */
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.sendBtn:hover:not(:disabled) {
+  background: #1e40af;
+}
+
+.sendBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
