@@ -1,0 +1,68 @@
+/* Dev-only Agent Tools panel */
+/* Sits just under the header, top-right, so it never covers buttons at the bottom */
+.agent-panel {
+  position: fixed;
+  right: 0.75rem;
+  top: calc(var(--header-h) + 0.5rem);
+  z-index: 20;
+  max-width: min(380px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - var(--header-h) - 1rem);
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+.agent-panel[open] {
+  width: min(380px, calc(100vw - 1.5rem));
+}
+
+.agent-panel summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.agent-panel label {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+}
+
+.agent-panel select,
+.agent-panel textarea {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 0.5rem;
+}
+
+.agent-panel select {
+  min-height: 44px;
+}
+
+.agent-panel textarea {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.agent-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.agent-output {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 0.6rem;
+  font-size: 0.8rem;
+}

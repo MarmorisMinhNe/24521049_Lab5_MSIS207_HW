@@ -1,0 +1,15 @@
+# Homework 2: crawler and AI agent policy
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+
+# AI training crawlers: not allowed to collect this site
+User-agent: GPTBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
